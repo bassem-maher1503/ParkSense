@@ -1,0 +1,4 @@
+gradio>=5.0
+# fastapi (installed by gradio) calls opentelemetry's get_logger() the old way;
+# opentelemetry-api 1.46+ broke that and Gradio fails to start with HTTP 500.
+opentelemetry-api<1.46

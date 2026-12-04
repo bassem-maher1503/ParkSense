@@ -1,0 +1,45 @@
+sequenceDiagram
+    autonumber
+    actor OP as Gate Operator
+    participant UI as UI Tier (ui.py)
+    participant LG as Logic Tier (logic.py)
+    participant DB as Data Tier (database.py / SQLite)
+
+    Note over OP,DB: UC1 Vehicle Entry
+    OP->>UI: Enter plate and vehicle type, click Register entry
+    UI->>LG: enter_vehicle(plate, type)
+    LG->>LG: normalize_plate and validate input
+    LG->>DB: BEGIN IMMEDIATE
+    LG->>DB: get_open_session_by_plate(plate)
+    alt Open session exists (Rule 3)
+        DB-->>LG: session row
+        LG-->>UI: raise ValidationError (already inside)
+        UI-->>OP: gr.Error toast
+    else No open session
+        DB-->>LG: none
+        LG->>DB: find_nearest_free_slot(type)
+        alt No free slot
+            DB-->>LG: none
+            LG-->>UI: raise ValidationError (no free slot)
+            UI-->>OP: gr.Error toast
+        else Slot found (Rule 1)
+            DB-->>LG: slot row
+            LG->>DB: upsert_vehicle and open_session (slot becomes occupied)
+            LG->>DB: COMMIT
+            LG-->>UI: Session
+            UI-->>OP: gr.Info toast and entry ticket
+        end
+    end
+
+    Note over OP,DB: UC2 Vehicle Exit and Payment
+    OP->>UI: Select active plate, click Collect fee
+    UI->>LG: exit_vehicle(plate)
+    LG->>DB: BEGIN IMMEDIATE
+    LG->>DB: get_open_session_by_plate(plate)
+    DB-->>LG: session row
+    LG->>LG: FeePolicy.calculate(entry, exit) (Rule 2)
+    LG->>DB: close_session(id, exit, fee)
+    LG->>DB: free_slot(slot_id)
+    LG->>DB: COMMIT
+    LG-->>UI: closed Session with fee
+    UI-->>OP: gr.Info toast and receipt

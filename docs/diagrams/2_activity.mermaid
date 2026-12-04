@@ -1,0 +1,31 @@
+flowchart TD
+    subgraph ENTRY["UC1 Vehicle Entry"]
+        S1(["Vehicle arrives at entry gate"]) --> E1["Operator enters plate number and vehicle type"]
+        E1 --> E2{"Input valid?"}
+        E2 -- "No" --> ERR1["Show error message"]
+        E2 -- "Yes" --> E3{"Plate already has an open session?"}
+        E3 -- "Yes" --> ERR2["Reject entry: ValidationError (Rule 3)"]
+        E3 -- "No" --> E4{"Free slot of matching type?"}
+        E4 -- "No" --> ERR3["Show: no free slot available"]
+        E4 -- "Yes" --> E5["Assign nearest free slot (Rule 1)"]
+        E5 --> E6["Create open session and mark slot occupied"]
+        E6 --> E7["Show entry ticket with slot and level"]
+        E7 --> END1(["Vehicle enters garage"])
+        ERR1 --> END1X(["End"])
+        ERR2 --> END1X
+        ERR3 --> END1X
+    end
+
+    subgraph EXIT["UC2 Vehicle Exit and Payment"]
+        S2(["Vehicle arrives at exit gate"]) --> X1["Operator selects active plate"]
+        X1 --> X2{"Active session found?"}
+        X2 -- "No" --> ERR4["Show error message"]
+        X2 -- "Yes" --> X3["Calculate parked duration"]
+        X3 --> X4["Apply fee policy: 10 first hour, 5 per extra hour, cap 60 per day (Rule 2)"]
+        X4 --> X5["Operator collects fee from driver"]
+        X5 --> X6["Close session: store exit time and fee"]
+        X6 --> X7["Free the slot"]
+        X7 --> X8["Show payment receipt"]
+        X8 --> END2(["Vehicle leaves garage"])
+        ERR4 --> END2X(["End"])
+    end

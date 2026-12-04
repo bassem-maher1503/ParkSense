@@ -1,0 +1,38 @@
+flowchart LR
+    OP["Gate Operator"]
+    DR["Driver"]
+    MG["Manager"]
+
+    P1(("1.0 Register vehicle entry"))
+    P2(("2.0 Process exit and payment"))
+    P3(("3.0 Monitor live occupancy"))
+    P4(("4.0 Export report"))
+
+    D1[("D1 Slots")]
+    D2[("D2 Vehicles")]
+    D3[("D3 Sessions")]
+
+    OP -->|"plate, vehicle type"| P1
+    P1 -->|"entry ticket or error"| OP
+    DR -->|"arrives with vehicle"| OP
+    P1 -->|"find free slot, set occupied"| D1
+    D1 -->|"nearest free slot"| P1
+    P1 -->|"vehicle record"| D2
+    P1 -->|"open session"| D3
+    D3 -->|"open session check"| P1
+
+    OP -->|"selected plate"| P2
+    DR -->|"parking fee payment"| P2
+    P2 -->|"duration, fee, receipt"| OP
+    D3 -->|"entry time"| P2
+    P2 -->|"exit time, fee"| D3
+    P2 -->|"set free"| D1
+
+    MG -->|"occupancy request"| P3
+    D1 -->|"slot status per level"| P3
+    P3 -->|"free vs occupied by level"| MG
+
+    MG -->|"report request"| P4
+    D3 -->|"session and fee records"| P4
+    D2 -->|"plates and types"| P4
+    P4 -->|"CSV report"| MG

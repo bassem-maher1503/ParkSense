@@ -1,0 +1,26 @@
+flowchart LR
+    GO(["Gate Operator"])
+    DR(["Driver"])
+    MG(["Manager"])
+
+    subgraph SYS["ParkSense system"]
+        UC1(["UC1 Vehicle Entry"])
+        UC2(["UC2 Vehicle Exit and Payment"])
+        UC3(["UC3 View Live Occupancy"])
+        UC4(["UC4 Export Report CSV"])
+        DUP(["Reject duplicate entry (Rule 3)"])
+        SLOT(["Assign nearest free slot (Rule 1)"])
+        FEE(["Calculate parking fee (Rule 2)"])
+    end
+
+    GO --- UC1
+    GO --- UC2
+    DR --- UC1
+    DR --- UC2
+    MG --- UC3
+    MG --- UC4
+    GO --- UC3
+
+    UC1 -.->|include| DUP
+    UC1 -.->|include| SLOT
+    UC2 -.->|include| FEE
