@@ -9,6 +9,7 @@ Run:  python ui.py      ->  http://127.0.0.1:7860
 from __future__ import annotations
 
 import html
+import os
 
 import gradio as gr
 
@@ -206,4 +207,8 @@ def build_app() -> gr.Blocks:
 demo = build_app()
 
 if __name__ == "__main__":
-    demo.launch(allowed_paths=[str(db.BASE_DIR / "exports")])
+    demo.launch(
+        server_name="0.0.0.0",
+        server_port=int(os.environ.get("PORT", 7860)),
+        allowed_paths=[str(db.BASE_DIR / "exports")],
+    )
